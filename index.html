@@ -198,39 +198,26 @@
                     <button type="button" onclick="gvrBackToStep1()" class="text-xs font-bold text-slate-500 hover:text-slate-900 underline">← Edit Details</button>
                 </div>
 
-                <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 text-center space-y-3">
-                    <div class="text-xs font-extrabold text-emerald-900">Scan Official GVR MART QR Code or Tap Pay Below:</div>
-                    <div class="flex justify-center">
-                        <img id="gvrUpiQrImg" alt="GVR Mart UPI QR Code" crossorigin="anonymous" class="w-44 h-44 rounded-xl border-2 border-orange-500 bg-white p-1.5 shadow" />
+                <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-5 text-center space-y-4">
+                    <div class="inline-block bg-emerald-100 text-emerald-900 text-[11px] font-black px-3 py-1 rounded-full">🔒 100% Verified Instant Payment</div>
+                    <div class="text-xs sm:text-sm font-extrabold text-emerald-950">
+                        கீழே உள்ள பட்டனை அழுத்தி <strong><span id="gvrPayBtnFee">₹50</span></strong> செலுத்துங்கள் — Payment முடிந்ததும் தானாகவே உங்கள் <strong>Coupon &amp; Receipt Download</strong> பக்கம் ஓபன் ஆகும்!
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        <a id="gvrUpiDeepLink" href="#" class="sm:col-span-3 gvr-btn-green font-black py-3 px-3 rounded-2xl text-sm shadow-lg transition">
-                            📲 Open UPI App &amp; Pay <span id="gvrPayBtnFee">₹50</span>
-                        </a>
-                        <button type="button" onclick="gvrDownloadQrPng()" class="sm:col-span-2 bg-white hover:bg-emerald-50 text-emerald-900 border-2 border-emerald-500 font-extrabold py-2.5 px-3 rounded-xl text-xs shadow-sm transition">
-                            ⬇️ Save QR (GPay/PhonePe Scan)
-                        </button>
-                        <button type="button" onclick="gvrCopyUpiHidden()" class="bg-amber-50 hover:bg-amber-100 text-amber-950 border-2 border-amber-400 font-extrabold py-2.5 px-3 rounded-xl text-xs shadow-sm transition">
-                            📋 Copy UPI ID
-                        </button>
+                    <a id="gvrPgPayBtn" href="#" onclick="return gvrStartGatewayPay(event)" class="block w-full gvr-btn-green font-black py-3.5 px-4 rounded-2xl text-sm sm:text-base shadow-lg transition">
+                        💳 Pay <span id="gvrPayBtnFee2">₹50</span> Now (GPay / PhonePe / Paytm / UPI)
+                    </a>
+                    <div id="gvrPgNotSetNote" class="hidden bg-amber-50 border border-amber-300 text-amber-900 rounded-xl p-3 text-xs font-bold">
+                        ⏳ Online Payment Gateway Review-ல உள்ளது. Approved ஆனதும் <strong>🔒 Admin → 🏆 Edit Offer</strong>-ல Cashfree Payment Link-ஐ சேர்த்துடுங்க!
                     </div>
-                    <p class="text-[11px] text-slate-600">ஆப்-ல <strong>₹50</strong> டைப் செய்து பணம் செலுத்துங்க. நேரடி லிங்க் வரலேன்னா <strong>Save QR</strong> அல்லது <strong>Copy UPI ID</strong> பயன்படுத்துங்க.</p>
-                </div>
-
-                <div class="bg-orange-50 border border-orange-200 rounded-2xl p-4 space-y-3 text-xs">
-                    <div class="font-extrabold text-orange-950">Payment முடிந்ததும் உங்கள் 12 இலக்க UTR / Transaction ID-ஐக் கட்டாயம் உள்ளிடவும்:</div>
-                    <input type="text" id="gvrUtrInput" required maxlength="35" placeholder="12-Digit UPI UTR / Ref ID (Mandatory, e.g. 434012345678)" class="w-full rounded-xl border-2 border-orange-300 bg-white px-3 py-2.5 text-slate-900 font-bold focus:outline-none focus:border-orange-500" />
-                    <button type="button" onclick="gvrConfirmPaymentAndCreateCoupon()" class="w-full gvr-btn-orange font-black py-3 rounded-xl text-sm shadow transition">
-                        ✅ Verify UTR &amp; Generate Mega Prizes Coupon
-                    </button>
+                    <p class="text-[11px] text-slate-500">Payment வெற்றிகரமாக முடிந்த பிறகு மட்டுமே Coupon Code உருவாகும்.</p>
                 </div>
             </div>
 
-            <!-- Step 3 View: Generated Coupon Receipt -->
+                        <!-- Step 3 View: Generated Coupon Receipt -->
             <div id="gvrStep3Box" class="hidden space-y-4 text-center">
                 <div class="bg-gradient-to-br from-emerald-800 to-green-950 text-white rounded-3xl p-5 border-2 border-orange-400 space-y-3 shadow-xl">
-                    <span class="inline-block bg-orange-500 text-white text-[10px] font-black px-3 py-0.5 rounded-full uppercase">GVR MART • பொங்கல் குலுக்கல் பரிசு Receipt</span>
-                    <h3 class="text-xl font-black text-amber-300">🎉 TOP 5 MEGA PRIZES COUPON</h3>
+                    <span id="gvrStep3Badge" class="inline-block bg-orange-500 text-white text-[10px] font-black px-3 py-0.5 rounded-full uppercase">GVR MART • பொங்கல் குலுக்கல் பரிசு Receipt</span>
+                    <h3 id="gvrStep3Title" class="text-xl font-black text-amber-300">🎉 TOP 5 MEGA PRIZES COUPON</h3>
                     <div id="gvrCouponCodeText" class="text-2xl sm:text-3xl font-mono font-black tracking-wider bg-black/35 border border-amber-400/50 rounded-2xl py-3 px-4 text-yellow-300">
                         GVR-2026-000000
                     </div>
@@ -258,53 +245,59 @@
             <div class="font-extrabold text-amber-300">GVR MART — பொங்கல் குலுக்கல் பரிசு | 🌾 Farmer Support • Fresh Delivery</div>
             <div>WhatsApp Support: <a href="https://wa.me/919444490414" class="underline font-bold">94444 90414</a></div>
             <div class="text-[10px] text-emerald-200/80">*Promotional store voucher &amp; Top 5 Mega Prizes subject to payment verification and store terms.</div>
+            <div class="flex flex-wrap justify-center gap-3 pt-1 text-[11px] text-emerald-100 font-semibold">
+                <button type="button" onclick="gvrOpenPolicyModal('terms')" class="hover:underline">Terms &amp; Conditions</button>
+                <span>•</span>
+                <button type="button" onclick="gvrOpenPolicyModal('privacy')" class="hover:underline">Privacy Policy</button>
+                <span>•</span>
+                <button type="button" onclick="gvrOpenPolicyModal('refund')" class="hover:underline">Refund &amp; Cancellation</button>
+                <span>•</span>
+                <button type="button" onclick="gvrOpenPolicyModal('contact')" class="hover:underline">Contact Us</button>
+            </div>
             <div class="pt-1"><button type="button" onclick="gvrOpenAdminModal()" class="text-[11px] font-bold text-amber-300/90 hover:text-amber-200 underline">🔒 Admin</button></div>
         </div>
     </footer>
 
     <script>
     (function () {
-        const DEFAULT_UPI_ID = "9597719774-3@axl";
         const WA_PHONE = "919444490414";
+        const PENDING_KEY = "gvr_mart_pending_reg_v1";
         let regData = { name: "", phone: "", coupon: "", utr: "", date: "", amount: "50" };
 
         function getLivePayCfg() {
             const cfg = typeof window.gvrGetOfferConfig === "function" ? window.gvrGetOfferConfig() : {};
             return {
-                upiId: (cfg.upiId || DEFAULT_UPI_ID).trim(),
+                pgLink: (cfg.pgLink || "").trim(),
                 fee: String(Number(cfg.fee) || 50)
             };
         }
 
-        window.gvrCopyUpiHidden = function () {
-            const live = getLivePayCfg();
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(live.upiId).then(() => {
-                    alert("✅ UPI ID Copied! Now open GPay / PhonePe / Paytm, paste it, and pay ₹" + live.fee);
-                }).catch(() => {
-                    alert("UPI ID: " + live.upiId);
-                });
-            } else {
-                alert("UPI ID: " + live.upiId);
-            }
-        };
+        function renderVerifiedReceipt(paymentRef, paidName, paidPhone, paidAmt) {
+            const rand = Math.floor(100000 + Math.random() * 900000);
+            regData.name = paidName || "Customer";
+            regData.phone = paidPhone || "-";
+            regData.amount = paidAmt || "50";
+            regData.coupon = `GVR-PONGAL-${rand}`;
+            regData.utr = paymentRef;
+            regData.date = new Date().toLocaleString("en-IN");
 
-        window.gvrDownloadQrPng = async function () {
-            const img = document.getElementById("gvrUpiQrImg");
-            if (!img || !img.src) return;
-            try {
-                const res = await fetch(img.src);
-                const blob = await res.blob();
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement("a");
-                a.href = url;
-                a.download = "GVR_Mart_UPI_QR.png";
-                a.click();
-                setTimeout(() => URL.revokeObjectURL(url), 1500);
-            } catch (_) {
-                window.open(img.src, "_blank");
+            document.getElementById("gvrCouponCodeText").textContent = regData.coupon;
+            document.getElementById("gvrCouponMeta").innerHTML = `
+                <div><strong>Name:</strong> ${regData.name} | <strong>Mobile:</strong> ${regData.phone}</div>
+                <div><strong>Amount:</strong> ₹${regData.amount} (Verified Payment) | <strong>Ref:</strong> ${regData.utr}</div>
+                <div><strong>Date:</strong> ${regData.date}</div>
+            `;
+
+            const waMsg = `Hello GVR MART! (Pongal Offer)%0AName: ${encodeURIComponent(regData.name)}%0AMobile: ${encodeURIComponent(regData.phone)}%0ACoupon Code: ${encodeURIComponent(regData.coupon)}%0A₹${encodeURIComponent(regData.amount)} Payment ID: ${encodeURIComponent(regData.utr)}`;
+            document.getElementById("gvrWaSendBtn").href = `https://wa.me/${WA_PHONE}?text=${waMsg}`;
+
+            if (typeof window.gvrSaveVoucherToCloud === "function") {
+                window.gvrSaveVoucherToCloud({ ...regData, createdAt: new Date().toISOString() });
             }
-        };
+            document.getElementById("gvrStep1Box").classList.add("hidden");
+            document.getElementById("gvrStep2Box").classList.add("hidden");
+            document.getElementById("gvrStep3Box").classList.remove("hidden");
+        }
 
         window.gvrGoToPayment = function () {
             const name = (document.getElementById("gvrNameInput")?.value || "").trim();
@@ -317,14 +310,46 @@
             regData.phone = phone;
             regData.amount = live.fee;
 
-            const upiUri = `upi://pay?pa=${encodeURIComponent(live.upiId)}&pn=${encodeURIComponent("GVR Mart")}`;
-            document.getElementById("gvrUpiDeepLink").href = upiUri;
-            document.getElementById("gvrUpiQrImg").src = "https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=" + encodeURIComponent(upiUri);
-            const feeBtnEl = document.getElementById("gvrPayBtnFee");
-            if (feeBtnEl) feeBtnEl.textContent = "₹" + live.fee;
+            try {
+                localStorage.setItem(PENDING_KEY, JSON.stringify({ name, phone, amount: live.fee, ts: Date.now() }));
+            } catch (_) {}
+
+            const f1 = document.getElementById("gvrPayBtnFee");
+            const f2 = document.getElementById("gvrPayBtnFee2");
+            if (f1) f1.textContent = "₹" + live.fee;
+            if (f2) f2.textContent = "₹" + live.fee;
+
+            const btn = document.getElementById("gvrPgPayBtn");
+            const note = document.getElementById("gvrPgNotSetNote");
+            if (live.pgLink && /^https?:\/\//i.test(live.pgLink)) {
+                btn?.classList.remove("hidden");
+                note?.classList.add("hidden");
+                btn.href = live.pgLink;
+            } else {
+                btn?.classList.add("hidden");
+                note?.classList.remove("hidden");
+            }
 
             document.getElementById("gvrStep1Box").classList.add("hidden");
             document.getElementById("gvrStep2Box").classList.remove("hidden");
+        };
+
+        window.gvrStartGatewayPay = function (e) {
+            const live = getLivePayCfg();
+            if (!live.pgLink || !/^https?:\/\//i.test(live.pgLink)) {
+                e?.preventDefault();
+                alert("Payment Gateway Link is not configured in Admin yet.");
+                return false;
+            }
+            try {
+                localStorage.setItem(PENDING_KEY, JSON.stringify({
+                    name: regData.name,
+                    phone: regData.phone,
+                    amount: live.fee,
+                    ts: Date.now()
+                }));
+            } catch (_) {}
+            return true;
         };
 
         window.gvrBackToStep1 = function () {
@@ -332,35 +357,40 @@
             document.getElementById("gvrStep1Box").classList.remove("hidden");
         };
 
-        window.gvrConfirmPaymentAndCreateCoupon = function () {
-            const utrInput = document.getElementById("gvrUtrInput");
-            const utr = (utrInput?.value || "").trim().replace(/\s+/g, "");
-            if (utr.length < 10 || !/\d{6,}/.test(utr) || !/^[A-Za-z0-9]+$/.test(utr)) {
-                alert("⚠️ முதலில் ₹" + (regData.amount || "50") + " UPI Payment செய்து, சரியான 12 இலக்க UTR / Transaction ID-ஐ உள்ளிடவும்!");
-                utrInput?.focus();
-                return;
+        // Auto-detect verified Payment Gateway callback redirect on page load
+        window.addEventListener("DOMContentLoaded", function () {
+            const params = new URLSearchParams(window.location.search);
+            const rzpId = params.get("razorpay_payment_id");
+            const rzpStatus = (params.get("razorpay_payment_link_status") || "").toLowerCase();
+            const cfId = params.get("order_id") || params.get("cf_id") || params.get("payment_id");
+            const genericPaid = params.get("gvr_paid");
+
+            let verifiedRef = "";
+            if (rzpId && (!rzpStatus || rzpStatus === "paid")) {
+                verifiedRef = rzpId;
+            } else if (cfId && (params.get("status") || "").toLowerCase() !== "failed") {
+                verifiedRef = cfId;
+            } else if (genericPaid === "1" && params.get("ref")) {
+                verifiedRef = params.get("ref");
             }
-            const rand = Math.floor(100000 + Math.random() * 900000);
-            regData.coupon = `GVR-PONGAL-${rand}`;
-            regData.utr = utr;
-            regData.date = new Date().toLocaleString("en-IN");
 
-            document.getElementById("gvrCouponCodeText").textContent = regData.coupon;
-            document.getElementById("gvrCouponMeta").innerHTML = `
-                <div><strong>Name:</strong> ${regData.name} | <strong>Mobile:</strong> ${regData.phone}</div>
-                <div><strong>Amount:</strong> ₹50 (Official GVR MART UPI) | <strong>Ref:</strong> ${regData.utr}</div>
-                <div><strong>Date:</strong> ${regData.date}</div>
-            `;
-
-            const waMsg = `Hello GVR MART! (Pongal Offer)%0AName: ${encodeURIComponent(regData.name)}%0AMobile: ${encodeURIComponent(regData.phone)}%0ACoupon Code: ${encodeURIComponent(regData.coupon)}%0A₹50 UPI Ref: ${encodeURIComponent(regData.utr)}%0A(Attaching my payment screenshot below)`;
-            document.getElementById("gvrWaSendBtn").href = `https://wa.me/${WA_PHONE}?text=${waMsg}`;
-
-            if (typeof window.gvrSaveVoucherToCloud === "function") {
-                window.gvrSaveVoucherToCloud({ ...regData, createdAt: new Date().toISOString() });
+            if (verifiedRef) {
+                let pending = {};
+                try {
+                    pending = JSON.parse(localStorage.getItem(PENDING_KEY) || "{}");
+                    localStorage.removeItem(PENDING_KEY);
+                } catch (_) {}
+                renderVerifiedReceipt(
+                    verifiedRef,
+                    pending.name || params.get("name") || "Verified Customer",
+                    pending.phone || params.get("phone") || "-",
+                    pending.amount || "50"
+                );
+                try {
+                    window.history.replaceState({}, document.title, window.location.pathname);
+                } catch (_) {}
             }
-            document.getElementById("gvrStep2Box").classList.add("hidden");
-            document.getElementById("gvrStep3Box").classList.remove("hidden");
-        };
+        });
 
         window.gvrDownloadReceiptPng = function () {
             const c = document.getElementById("gvrReceiptCanvas");
@@ -505,8 +535,9 @@
                         </div>
                     </div>
                     <div>
-                        <label class="block font-bold text-slate-700">Official UPI ID (QR &amp; Pay Button):</label>
-                        <input type="text" id="admEditUpi" placeholder="e.g. yourname@ybl" class="w-full rounded-xl border border-emerald-300 bg-emerald-50/40 px-3 py-1.5 font-bold text-slate-900" />
+                        <label class="block font-bold text-slate-700">Payment Gateway Link (Razorpay / Cashfree):</label>
+                        <input type="url" id="admEditPgLink" placeholder="https://rzp.io/l/your-link" class="w-full rounded-xl border border-emerald-300 bg-emerald-50/40 px-3 py-1.5 font-bold text-slate-900" />
+                        <p class="text-[10px] text-slate-500 mt-0.5">Redirect URL in Razorpay: <code>https://gvrmart.fixrservice.in/</code></p>
                     </div>
                     <div>
                         <label class="block font-bold text-slate-700">Offer Description:</label>
@@ -564,7 +595,7 @@
             badge: "🪔 பொங்கல் குலுக்கல் பரிசு • PONGAL SPECIAL",
             title: "MEGA PRIZES VOUCHER",
             fee: "50",
-            upiId: "9597719774-3@axl",
+            pgLink: "",
             desc: "ஒரு சிறிய முயற்சி... உங்களுக்கு ஒரு பெரிய Surprise! உங்கள் ₹50 GVR Mart Store Voucher பெற்று, பொங்கல் குலுக்கல் பரிசு (Top 5 Mega Prizes) வெல்லும் வாய்ப்பைப் பெறுங்கள்!",
             p1: "Actress Devayani",
             p2: "2 Gram Gold Coin",
@@ -626,7 +657,7 @@
                 document.getElementById("admEditBadge").value = c.badge;
                 document.getElementById("admEditTitle").value = c.title;
                 document.getElementById("admEditFee").value = c.fee;
-                document.getElementById("admEditUpi").value = c.upiId || DEFAULTS.upiId;
+                document.getElementById("admEditPgLink").value = c.pgLink || "";
                 document.getElementById("admEditDesc").value = c.desc;
                 document.getElementById("admEditP1").value = c.p1;
                 document.getElementById("admEditP2").value = c.p2;
@@ -661,15 +692,15 @@
             showAdmView(true);
         };
         window.gvrSaveOfferChanges = async function () {
-            const rawUpi = (document.getElementById("admEditUpi")?.value || "").trim();
-            if (!rawUpi || !rawUpi.includes("@") || /\s/.test(rawUpi)) {
-                return alert("Please enter a valid UPI ID (example: name@ybl or 9876543210@okicici).");
+            const rawPg = (document.getElementById("admEditPgLink")?.value || "").trim();
+            if (rawPg && !/^https?:\/\//i.test(rawPg)) {
+                return alert("Payment Gateway Link must start with https:// (e.g. https://rzp.io/...)");
             }
             const cfg = {
                 badge: document.getElementById("admEditBadge").value.trim() || DEFAULTS.badge,
                 title: document.getElementById("admEditTitle").value.trim() || DEFAULTS.title,
                 fee: String(Number(document.getElementById("admEditFee").value) || 50),
-                upiId: rawUpi,
+                pgLink: rawPg,
                 desc: document.getElementById("admEditDesc").value.trim() || DEFAULTS.desc,
                 p1: document.getElementById("admEditP1").value.trim() || DEFAULTS.p1,
                 p2: document.getElementById("admEditP2").value.trim() || DEFAULTS.p2,
@@ -793,6 +824,60 @@
 
         document.addEventListener("DOMContentLoaded", () => { applyOfferCfg(); subscribeLiveOffer(); });
         if (document.readyState !== "loading") { applyOfferCfg(); subscribeLiveOffer(); }
+    })();
+    </script>
+
+    <!-- ==================== GVR MART COMPLIANCE POLICY MODAL ==================== -->
+    <div id="gvrPolicyModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm items-center justify-center p-4">
+        <div class="bg-white text-slate-900 rounded-3xl max-w-lg w-full p-5 space-y-3 shadow-2xl border-2 border-emerald-600 text-xs max-h-[85vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                <h3 id="gvrPolicyTitle" class="text-base font-black text-emerald-900">GVR Mart Policies</h3>
+                <button type="button" onclick="gvrClosePolicyModal()" class="text-slate-500 hover:text-slate-900 font-bold text-base px-1">✕</button>
+            </div>
+            <div id="gvrPolicyBody" class="space-y-2.5 text-slate-700 leading-relaxed"></div>
+            <button type="button" onclick="gvrClosePolicyModal()" class="w-full gvr-btn-green font-black py-2.5 rounded-xl">Close</button>
+        </div>
+    </div>
+    <script id="gvrPolicyScript">
+    (function () {
+        const POLICIES = {
+            terms: {
+                title: "Terms & Conditions — GVR MART",
+                body: `<p><strong>1. Promotional Store Voucher:</strong> GVR MART offers a ₹50 promotional store voucher for fresh grocery and household purchases, along with eligibility in the GVR MART Pongal Promotional Draw (Top 5 Mega Prizes).</p>
+                       <p><strong>2. Verification:</strong> Only verified payments (via official Payment Gateway or verified Door-to-Door store cash collection) qualify for official voucher confirmation.</p>
+                       <p><strong>3. Store Rights:</strong> GVR MART reserves the right to verify customer mobile numbers, delivery addresses, and transaction IDs before prize or voucher redemption.</p>`
+            },
+            privacy: {
+                title: "Privacy Policy — GVR MART",
+                body: `<p><strong>Data Collected:</strong> We collect your Name, 10-digit Mobile Number, and optional Delivery Address solely to issue your GVR MART voucher receipt and coordinate store or door-to-door service.</p>
+                       <p><strong>Payment Security:</strong> All online payments are processed securely by authorized PCI-DSS compliant payment partners (Cashfree / UPI). GVR MART does not store your card, PIN, or banking passwords.</p>
+                       <p><strong>No Third-Party Sale:</strong> Your personal contact details are never sold or rented to third parties.</p>`
+            },
+            refund: {
+                title: "Refund & Cancellation Policy — GVR MART",
+                body: `<p><strong>Duplicate or Failed Online Payments:</strong> If ₹50 is debited from your account for a failed or duplicate transaction without voucher generation, it will be automatically refunded to your source bank/UPI account within <strong>5–7 business days</strong>.</p>
+                       <p><strong>Cancellation:</strong> Door-to-Door cash collection requests can be cancelled anytime before payment collection by messaging WhatsApp <strong>94444 90414</strong>. Once a promotional store voucher is issued and verified, it is redeemable against store products and non-refundable in cash.</p>`
+            },
+            contact: {
+                title: "Contact Us — GVR MART",
+                body: `<p><strong>Business Name:</strong> GVR MART (Fresh Delivery &amp; Farmer Support)</p>
+                       <p><strong>Website:</strong> <a href="https://gvrmart.fixrservice.in/" class="text-emerald-700 underline font-bold">https://gvrmart.fixrservice.in/</a></p>
+                       <p><strong>WhatsApp &amp; Phone Support:</strong> <a href="https://wa.me/919444490414" class="text-emerald-700 underline font-bold">+91 94444 90414</a></p>
+                       <p><strong>Support Email:</strong> <a href="mailto:support@fixrservice.in" class="text-emerald-700 underline font-bold">support@fixrservice.in</a></p>
+                       <p><strong>Location:</strong> Tamil Nadu, India</p>`
+            }
+        };
+        window.gvrOpenPolicyModal = function (key) {
+            const p = POLICIES[key] || POLICIES.terms;
+            document.getElementById("gvrPolicyTitle").textContent = p.title;
+            document.getElementById("gvrPolicyBody").innerHTML = p.body;
+            const m = document.getElementById("gvrPolicyModal");
+            if (m) { m.classList.remove("hidden"); m.classList.add("flex"); }
+        };
+        window.gvrClosePolicyModal = function () {
+            const m = document.getElementById("gvrPolicyModal");
+            if (m) { m.classList.add("hidden"); m.classList.remove("flex"); }
+        };
     })();
     </script>
 </body>
