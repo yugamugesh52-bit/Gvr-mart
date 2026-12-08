@@ -201,18 +201,24 @@
                 <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 text-center space-y-3">
                     <div class="text-xs font-extrabold text-emerald-900">Scan Official GVR MART QR Code or Tap Pay Below:</div>
                     <div class="flex justify-center">
-                        <img id="gvrUpiQrImg" alt="GVR Mart UPI QR Code" class="w-44 h-44 rounded-xl border-2 border-orange-500 bg-white p-1.5 shadow" />
+                        <img id="gvrUpiQrImg" alt="GVR Mart UPI QR Code" crossorigin="anonymous" class="w-44 h-44 rounded-xl border-2 border-orange-500 bg-white p-1.5 shadow" />
                     </div>
-                    <a id="gvrUpiDeepLink" href="upi://pay?pa=7200104356-2@ybl&pn=GVR%20Mart&am=50&cu=INR&tn=GVR%20Mart%20Pongal%20Voucher" class="block w-full gvr-btn-green font-black py-3 rounded-2xl text-sm shadow-lg transition">
-                        📲 Pay ₹50 Now (GPay / PhonePe / Paytm / All UPI)
-                    </a>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <a id="gvrUpiDeepLink" href="#" class="flex-1 gvr-btn-green font-black py-3 px-3 rounded-2xl text-sm shadow-lg transition">
+                            📲 Pay <span id="gvrPayBtnFee">₹50</span> Now (All UPI Apps)
+                        </a>
+                        <button type="button" onclick="gvrDownloadQrPng()" class="bg-white hover:bg-emerald-50 text-emerald-900 border-2 border-emerald-500 font-extrabold py-2.5 px-3 rounded-2xl text-xs shadow-sm transition">
+                            ⬇️ Save QR (GPay/PhonePe Scan)
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-slate-600">நேரடி UPI லிங்க் வரலேன்னா, <strong>Save QR</strong> அழுத்தி GPay / PhonePe-ல <em>Scan from Gallery</em> மூலம் பணம் செலுத்துங்க.</p>
                 </div>
 
                 <div class="bg-orange-50 border border-orange-200 rounded-2xl p-4 space-y-3 text-xs">
-                    <div class="font-extrabold text-orange-950">Payment முடிந்ததும் கீழே கிளிக் செய்து உங்கள் பொங்கல் Coupon Code-ஐப் பெறுங்கள்:</div>
-                    <input type="text" id="gvrUtrInput" placeholder="UPI Transaction ID / UTR (Optional, e.g. 434012345678)" class="w-full rounded-xl border border-orange-300 bg-white px-3 py-2 text-slate-900 font-semibold focus:outline-none" />
+                    <div class="font-extrabold text-orange-950">Payment முடிந்ததும் உங்கள் 12 இலக்க UTR / Transaction ID-ஐக் கட்டாயம் உள்ளிடவும்:</div>
+                    <input type="text" id="gvrUtrInput" required maxlength="35" placeholder="12-Digit UPI UTR / Ref ID (Mandatory, e.g. 434012345678)" class="w-full rounded-xl border-2 border-orange-300 bg-white px-3 py-2.5 text-slate-900 font-bold focus:outline-none focus:border-orange-500" />
                     <button type="button" onclick="gvrConfirmPaymentAndCreateCoupon()" class="w-full gvr-btn-orange font-black py-3 rounded-xl text-sm shadow transition">
-                        ✅ Payment Done — Generate Top 5 Mega Prizes Coupon
+                        ✅ Verify UTR &amp; Generate Mega Prizes Coupon
                     </button>
                 </div>
             </div>
@@ -255,13 +261,33 @@
 
     <script>
     (function () {
-        const UPI_ID = "7200104356-2@ybl";
+        const DEFAULT_UPI_ID = "7200104356-2@ybl";
         const WA_PHONE = "919444490414";
-        let regData = { name: "", phone: "", coupon: "", utr: "", date: "" };
+        let regData = { name: "", phone: "", coupon: "", utr: "", date: "", amount: "50" };
 
-        window.gvrCopyUpi = function () {
-            navigator.clipboard?.writeText(UPI_ID);
-            alert("UPI ID copied: " + UPI_ID);
+        function getLivePayCfg() {
+            const cfg = typeof window.gvrGetOfferConfig === "function" ? window.gvrGetOfferConfig() : {};
+            return {
+                upiId: (cfg.upiId || DEFAULT_UPI_ID).trim(),
+                fee: String(Number(cfg.fee) || 50)
+            };
+        }
+
+        window.gvrDownloadQrPng = async function () {
+            const img = document.getElementById("gvrUpiQrImg");
+            if (!img || !img.src) return;
+            try {
+                const res = await fetch(img.src);
+                const blob = await res.blob();
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "GVR_Mart_UPI_QR.png";
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(url), 1500);
+            } catch (_) {
+                window.open(img.src, "_blank");
+            }
         };
 
         window.gvrGoToPayment = function () {
@@ -270,12 +296,18 @@
             if (name.length < 2) return alert("Please enter your full name.");
             if (phone.length !== 10) return alert("Please enter a valid 10-digit mobile number.");
 
+            const live = getLivePayCfg();
             regData.name = name;
             regData.phone = phone;
+            regData.amount = live.fee;
 
-            const upiUri = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent("GVR Mart")}&am=50&cu=INR&tn=${encodeURIComponent("GVR Mart Pongal " + phone)}`;
+            const amtFormatted = Number(live.fee).toFixed(2);
+            const txRef = "GVR" + Date.now();
+            const upiUri = `upi://pay?pa=${encodeURIComponent(live.upiId)}&pn=${encodeURIComponent("GVR Mart")}&tr=${encodeURIComponent(txRef)}&tn=${encodeURIComponent("GVR Mart Voucher " + phone)}&am=${amtFormatted}&cu=INR`;
             document.getElementById("gvrUpiDeepLink").href = upiUri;
-            document.getElementById("gvrUpiQrImg").src = "https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=" + encodeURIComponent(upiUri);
+            document.getElementById("gvrUpiQrImg").src = "https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=" + encodeURIComponent(upiUri);
+            const feeBtnEl = document.getElementById("gvrPayBtnFee");
+            if (feeBtnEl) feeBtnEl.textContent = "₹" + live.fee;
 
             document.getElementById("gvrStep1Box").classList.add("hidden");
             document.getElementById("gvrStep2Box").classList.remove("hidden");
@@ -287,7 +319,13 @@
         };
 
         window.gvrConfirmPaymentAndCreateCoupon = function () {
-            const utr = (document.getElementById("gvrUtrInput")?.value || "").trim() || "Pending Screenshot Verification";
+            const utrInput = document.getElementById("gvrUtrInput");
+            const utr = (utrInput?.value || "").trim().replace(/\s+/g, "");
+            if (utr.length < 10 || !/\d{6,}/.test(utr) || !/^[A-Za-z0-9]+$/.test(utr)) {
+                alert("⚠️ முதலில் ₹" + (regData.amount || "50") + " UPI Payment செய்து, சரியான 12 இலக்க UTR / Transaction ID-ஐ உள்ளிடவும்!");
+                utrInput?.focus();
+                return;
+            }
             const rand = Math.floor(100000 + Math.random() * 900000);
             regData.coupon = `GVR-PONGAL-${rand}`;
             regData.utr = utr;
@@ -453,6 +491,10 @@
                         </div>
                     </div>
                     <div>
+                        <label class="block font-bold text-slate-700">Official UPI ID (QR &amp; Pay Button):</label>
+                        <input type="text" id="admEditUpi" placeholder="e.g. yourname@ybl" class="w-full rounded-xl border border-emerald-300 bg-emerald-50/40 px-3 py-1.5 font-bold text-slate-900" />
+                    </div>
+                    <div>
                         <label class="block font-bold text-slate-700">Offer Description:</label>
                         <textarea id="admEditDesc" rows="2" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 font-semibold"></textarea>
                     </div>
@@ -508,6 +550,7 @@
             badge: "🪔 பொங்கல் குலுக்கல் பரிசு • PONGAL SPECIAL",
             title: "MEGA PRIZES VOUCHER",
             fee: "50",
+            upiId: "7200104356-2@ybl",
             desc: "ஒரு சிறிய முயற்சி... உங்களுக்கு ஒரு பெரிய Surprise! உங்கள் ₹50 GVR Mart Store Voucher பெற்று, பொங்கல் குலுக்கல் பரிசு (Top 5 Mega Prizes) வெல்லும் வாய்ப்பைப் பெறுங்கள்!",
             p1: "Actress Devayani",
             p2: "2 Gram Gold Coin",
@@ -527,6 +570,7 @@
                 return saved ? { ...DEFAULTS, ...saved } : { ...DEFAULTS };
             } catch (_) { return { ...DEFAULTS }; }
         }
+        window.gvrGetOfferConfig = getOfferCfg;
 
         function applyOfferCfg(cfgOverride) {
             const c = cfgOverride ? { ...DEFAULTS, ...cfgOverride } : getOfferCfg();
@@ -568,6 +612,7 @@
                 document.getElementById("admEditBadge").value = c.badge;
                 document.getElementById("admEditTitle").value = c.title;
                 document.getElementById("admEditFee").value = c.fee;
+                document.getElementById("admEditUpi").value = c.upiId || DEFAULTS.upiId;
                 document.getElementById("admEditDesc").value = c.desc;
                 document.getElementById("admEditP1").value = c.p1;
                 document.getElementById("admEditP2").value = c.p2;
@@ -602,10 +647,15 @@
             showAdmView(true);
         };
         window.gvrSaveOfferChanges = async function () {
+            const rawUpi = (document.getElementById("admEditUpi")?.value || "").trim();
+            if (!rawUpi || !rawUpi.includes("@") || /\s/.test(rawUpi)) {
+                return alert("Please enter a valid UPI ID (example: name@ybl or 9876543210@okicici).");
+            }
             const cfg = {
                 badge: document.getElementById("admEditBadge").value.trim() || DEFAULTS.badge,
                 title: document.getElementById("admEditTitle").value.trim() || DEFAULTS.title,
                 fee: String(Number(document.getElementById("admEditFee").value) || 50),
+                upiId: rawUpi,
                 desc: document.getElementById("admEditDesc").value.trim() || DEFAULTS.desc,
                 p1: document.getElementById("admEditP1").value.trim() || DEFAULTS.p1,
                 p2: document.getElementById("admEditP2").value.trim() || DEFAULTS.p2,
