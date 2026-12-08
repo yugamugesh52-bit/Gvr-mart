@@ -644,7 +644,29 @@
                         }
                     }
                 }, () => {});
+                gvrDb.collection("gvr_mart_config").doc("admin_auth").onSnapshot(doc => {
+                    if (doc && doc.exists) {
+                        const data = doc.data();
+                        if (data && data.passHash) {
+                            try { localStorage.setItem(PASS_KEY, data.passHash); } catch (_) {}
+                        }
+                    }
+                }, () => {});
             } catch (_) {}
+        }
+
+        async function getActivePassHash() {
+            if (gvrDb) {
+                try {
+                    const doc = await gvrDb.collection("gvr_mart_config").doc("admin_auth").get();
+                    if (doc && doc.exists && doc.data()?.passHash) {
+                        const h = doc.data().passHash;
+                        try { localStorage.setItem(PASS_KEY, h); } catch (_) {}
+                        return h;
+                    }
+                } catch (_) {}
+            }
+            return localStorage.getItem(PASS_KEY) || DEFAULT_PASS_HASH;
         }
 
         function showAdmView(unlocked) {
@@ -686,7 +708,7 @@
         window.gvrUnlockAdmin = async function () {
             const entered = (document.getElementById("gvrAdmPassInput")?.value || "").trim();
             if (!entered) return alert("Please enter Admin Password.");
-            const saved = localStorage.getItem(PASS_KEY) || DEFAULT_PASS_HASH;
+            const saved = await getActivePassHash();
             if ((await sha256Hex(entered)) !== saved) return alert("Wrong password!");
             document.getElementById("gvrAdmPassInput").value = "";
             showAdmView(true);
@@ -734,14 +756,25 @@
         window.gvrUpdatePassword = async function () {
             const oldP = (document.getElementById("gvrOldPass")?.value || "").trim();
             const newP = (document.getElementById("gvrNewPass")?.value || "").trim();
-            const saved = localStorage.getItem(PASS_KEY) || DEFAULT_PASS_HASH;
+            const saved = await getActivePassHash();
             if ((await sha256Hex(oldP)) !== saved) return alert("Current password is incorrect.");
             if (newP.length < 4) return alert("New password must be at least 4 characters.");
-            localStorage.setItem(PASS_KEY, await sha256Hex(newP));
+            const newHash = await sha256Hex(newP);
+            localStorage.setItem(PASS_KEY, newHash);
+            let cloudOk = false;
+            if (gvrDb) {
+                try {
+                    await gvrDb.collection("gvr_mart_config").doc("admin_auth").set({
+                        passHash: newHash,
+                        updatedAt: new Date().toISOString()
+                    });
+                    cloudOk = true;
+                } catch (_) {}
+            }
             document.getElementById("gvrOldPass").value = "";
             document.getElementById("gvrNewPass").value = "";
             document.getElementById("gvrAdmChgPass")?.classList.add("hidden");
-            alert("✅ Admin password updated!");
+            alert(cloudOk ? "✅ Admin password updated LIVE for ALL devices!" : "✅ Admin password updated locally!");
         };
 
         let gvrVouchersCache = [];
